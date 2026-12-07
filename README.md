@@ -7,48 +7,23 @@ only reaches `/api/v1/inbox*` (read, move to Trash) and `POST /api/v1/send`.
 
 ## Setup
 
-Requires Python 3.10+.
+1. Create an API token on the **Settings** page of the Vyuh web app
+   (https://vyuh.us, while signed in). It is shown once. Revoke it on the
+   same page at any time. You must have accepted the Terms of Service in
+   the web app first; until then the API answers 403.
+2. Install [uv](https://docs.astral.sh/uv/) (needs Python 3.10+, which
+   uv can fetch for you). `uvx` runs vyuh-mcp from PyPI without a
+   separate install step.
+3. Add the server to your MCP client.
 
-```powershell
-uv venv
-uv pip install -r <(uv pip compile pyproject.toml)  # or: uv pip install mcp httpx
-# Windows PowerShell equivalent:
-uv pip install --python .venv\Scripts\python.exe "mcp>=2.0" "httpx>=0.28"
-```
-
-Create an API token on the **Settings** page of the Vyuh web app
-(https://vyuh.us, while signed in). It is shown once; copy it into the
-config below. Revoke it on the same page at any time. You must have
-accepted the Terms of Service in the web app first; until then the API
-answers 403.
-
-## Configuration
-
-Environment only:
-
-| Variable | Required | Default | Purpose |
-|---|---|---|---|
-| `VYUH_MAILER_BASE_URL` | no | `https://vyuh.us` | Vyuh app origin (set it only for a self-hosted or test stack) |
-| `VYUH_MAILER_API_TOKEN` | yes | — | token from the Settings page |
-
-## Run
-
-Stdio transport (what MCP clients spawn):
-
-```powershell
-$env:VYUH_MAILER_API_TOKEN = "vyuh_…"
-.venv\Scripts\python.exe -m vyuh_mcp
-```
-
-Claude Desktop (`claude_desktop_config.json`):
+Claude Desktop (`claude_desktop_config.json`), and most other clients:
 
 ```json
 {
   "mcpServers": {
     "vyuh": {
-      "command": "D:\\Code\\vyuh-mcp\\.venv\\Scripts\\python.exe",
-      "args": ["-m", "vyuh_mcp"],
-      "cwd": "D:\\Code\\vyuh-mcp",
+      "command": "uvx",
+      "args": ["vyuh-mcp"],
       "env": {
         "VYUH_MAILER_API_TOKEN": "vyuh_…"
       }
@@ -56,6 +31,23 @@ Claude Desktop (`claude_desktop_config.json`):
   }
 }
 ```
+
+Claude Code:
+
+```sh
+claude mcp add vyuh --env VYUH_MAILER_API_TOKEN=vyuh_… -- uvx vyuh-mcp
+```
+
+Prefer pip? `pip install vyuh-mcp`, then use `vyuh-mcp` as the command.
+
+## Configuration
+
+Environment only:
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `VYUH_MAILER_API_TOKEN` | yes | — | token from the Settings page |
+| `VYUH_MAILER_BASE_URL` | no | `https://vyuh.us` | Vyuh app origin (set it only for a self-hosted or test stack) |
 
 ## Tools
 
@@ -67,6 +59,18 @@ Claude Desktop (`claude_desktop_config.json`):
   as the mailbox owner. Pass the original's `message_id` as `in_reply_to`
   to thread a reply. The user's signature is added unless
   `include_signature` is false. The server enforces sending and size limits.
+
+## Development
+
+```sh
+uv venv && uv pip install -e .
+```
+
+## Releasing
+
+Bump `version` in `pyproject.toml`, merge, then push a matching tag
+(`git tag v0.1.1 && git push origin v0.1.1`). The publish workflow tests,
+builds and uploads to PyPI with Trusted Publishing.
 
 ## Tests
 

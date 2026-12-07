@@ -1,17 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
 [project]
 name = "vyuh-mcp"
 version = "0.1.0"
-description = "MCP server exposing Vyuh inbox (read) and send to AI agents"
+description = "MCP server that lets AI agents read, trash and send Vyuh mail"
+readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [{ name = "Zoldaci LLC" }]
+keywords = ["mcp", "email", "ai-agents", "vyuh"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Communications :: Email",
+]
 dependencies = [
     "mcp>=2.0",
     "httpx>=0.28",
 ]
 
+[project.urls]
+Homepage = "https://vyuh.us"
+Source = "https://github.com/rgathub/vyuh-mcp"
+Issues = "https://github.com/rgathub/vyuh-mcp/issues"
+
 [project.scripts]
 vyuh-mcp = "vyuh_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["vyuh_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["vyuh_mcp", "tests", "README.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
