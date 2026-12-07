@@ -1,10 +1,9 @@
 # vyuh-mcp
 
 MCP server that gives AI agents scoped access to Vyuh mail: **read the
-inbox and send mail, nothing else**. Spam, OnHold, the allowlist, and
+inbox, move inbox mail to Trash, and send mail, nothing else**. Spam, OnHold, the allowlist, and
 every web UI route are unreachable by design — the backing API token
-only authorises `GET /api/v1/inbox*` and `POST /api/v1/send` on the
-localmailer stack.
+only reaches `/api/v1/inbox*` (read, move to Trash) and `POST /api/v1/send`.
 
 ## Setup
 
@@ -17,14 +16,11 @@ uv pip install -r <(uv pip compile pyproject.toml)  # or: uv pip install mcp htt
 uv pip install --python .venv\Scripts\python.exe "mcp>=2.0" "httpx>=0.28"
 ```
 
-Mint an API token on the localmailer stack (run once per agent identity):
-
-```powershell
-docker compose exec app python -m app.tokens mint agent@example.com --name mcp-agent
-```
-
-The plaintext token is printed once. Revoke any time with
-`python -m app.tokens revoke agent@example.com <id>`.
+Create an API token on the **Settings** page of the Vyuh web app
+(https://vyuh.us, while signed in). It is shown once; copy it into the
+config below. Revoke it on the same page at any time. You must have
+accepted the Terms of Service in the web app first; until then the API
+answers 403.
 
 ## Configuration
 
@@ -32,16 +28,15 @@ Environment only:
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `VYUH_MAILER_BASE_URL` | no | `http://127.0.0.1:8080` | localmailer app origin |
-| `VYUH_MAILER_API_TOKEN` | yes | — | bearer token from `app.tokens mint` |
+| `VYUH_MAILER_BASE_URL` | no | `https://vyuh.us` | Vyuh app origin (set it only for a self-hosted or test stack) |
+| `VYUH_MAILER_API_TOKEN` | yes | — | token from the Settings page |
 
 ## Run
 
 Stdio transport (what MCP clients spawn):
 
 ```powershell
-$env:VYUH_MAILER_BASE_URL = "http://127.0.0.1:8080"
-$env:VYUH_MAILER_API_TOKEN = "<minted token>"
+$env:VYUH_MAILER_API_TOKEN = "vyuh_…"
 .venv\Scripts\python.exe -m vyuh_mcp
 ```
 
@@ -55,8 +50,7 @@ Claude Desktop (`claude_desktop_config.json`):
       "args": ["-m", "vyuh_mcp"],
       "cwd": "D:\\Code\\vyuh-mcp",
       "env": {
-        "VYUH_MAILER_BASE_URL": "http://127.0.0.1:8080",
-        "VYUH_MAILER_API_TOKEN": "<minted token>"
+        "VYUH_MAILER_API_TOKEN": "vyuh_…"
       }
     }
   }
@@ -66,9 +60,13 @@ Claude Desktop (`claude_desktop_config.json`):
 ## Tools
 
 - `list_inbox(page, query)` — inbox headers only (no bodies), server-side search.
-- `read_inbox_message(uid)` — one inbox message with its body.
-- `send_email(to, subject, body)` — send as the mailbox owner; the
-  server enforces the hourly and size limits.
+- `read_inbox_message(uid)` — one inbox message with its body; marks it read.
+- `trash_inbox_message(uid)` — move an inbox message to Trash (the user
+  can restore it in the web app).
+- `send_email(to, subject, body, in_reply_to, include_signature)` — send
+  as the mailbox owner. Pass the original's `message_id` as `in_reply_to`
+  to thread a reply. The user's signature is added unless
+  `include_signature` is false. The server enforces sending and size limits.
 
 ## Tests
 

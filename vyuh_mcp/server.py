@@ -1,10 +1,12 @@
-"""Vyuh MCP server: AI agents get inbox read plus send, nothing else.
+"""Vyuh MCP server: AI agents read and trash Inbox mail and send, nothing else.
 
 Spam, OnHold, the allowlist, and every UI route are unreachable by design:
-the backing API token only authorises /api/v1/inbox* and /api/v1/send.
+the backing API token only reaches /api/v1/inbox* (read, move to Trash)
+and /api/v1/send.
 """
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from .config import load_config
 from .mailer import MailerClient, MailerError
@@ -17,42 +19,65 @@ _client: MailerClient | None = None
 def get_client() -> MailerClient:
     global _client
     if _client is None:
-        cfg = load_config()
+        try:
+            cfg = load_config()
+        except RuntimeError as exc:
+            raise ToolError(str(exc)) from exc
         _client = MailerClient(cfg.base_url, cfg.api_token)
     return _client
+
+
+_HINTS = {
+    401: "the API token is invalid or revoked; create a new one on the "
+         "Settings page of the Vyuh web app",
+    403: "sign in to the Vyuh web app and accept the current Terms of "
+         "Service, then retry",
+}
+
+
+def _call(fn, *args, **kwargs) -> dict:
+    """Run one API call; turn API errors into a ToolError the agent sees
+    (any other exception would reach it only as a generic failure)."""
+    try:
+        result = fn(*args, **kwargs)
+    except MailerError as exc:
+        hint = _HINTS.get(exc.status)
+        raise ToolError(f"{exc}" + (f" ({hint})" if hint else "")) from exc
+    return {"ok": True, **result}
 
 
 @mcp.tool()
 def list_inbox(page: int = 1, query: str = "") -> dict:
     """List the mailbox INBOX (newest first is server order). Only the
     inbox is visible to agents; spam and OnHold are never returned."""
-    try:
-        result = get_client().list_inbox(page=page, query=query)
-    except MailerError as exc:
-        raise RuntimeError(str(exc)) from exc
-    return {"ok": True, **result}
+    return _call(get_client().list_inbox, page=page, query=query)
 
 
 @mcp.tool()
 def read_inbox_message(uid: str) -> dict:
     """Read one INBOX message, including its body."""
-    try:
-        result = get_client().get_message(uid)
-    except MailerError as exc:
-        raise RuntimeError(str(exc)) from exc
-    return {"ok": True, **result}
+    return _call(get_client().get_message, uid)
 
 
 @mcp.tool()
-def send_email(to: str, subject: str = "", body: str = "") -> dict:
-    """Send an email as the mailbox owner. `to` accepts one address or
-    comma-separated addresses. Hourly and size limits are enforced
-    server-side."""
-    try:
-        result = get_client().send(to=to, subject=subject, body=body)
-    except MailerError as exc:
-        raise RuntimeError(str(exc)) from exc
-    return {"ok": True, **result}
+def trash_inbox_message(uid: str) -> dict:
+    """Move one INBOX message to Trash. The user can restore it from the
+    web app; agents cannot see Trash."""
+    return _call(get_client().trash_message, uid)
+
+
+@mcp.tool()
+def send_email(to: str, subject: str = "", body: str = "",
+               in_reply_to: str = "", include_signature: bool = True) -> dict:
+    """Send a plain-text email as the mailbox owner. `to` accepts one
+    address or comma-separated addresses. To reply, pass the original
+    message's `message_id` (from read_inbox_message) as `in_reply_to` so
+    it threads, and usually "Re: <subject>". The user's saved signature
+    is appended unless include_signature is false. Sending limits are
+    enforced server-side and count recipients."""
+    return _call(get_client().send, to=to, subject=subject, body=body,
+                                   in_reply_to=in_reply_to,
+                                   include_signature=include_signature)
 
 
 def main() -> None:

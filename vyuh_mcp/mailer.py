@@ -11,7 +11,7 @@ class MailerError(Exception):
 
 
 class MailerClient:
-    """Bearer-authenticated client. Only inbox + send endpoints exist."""
+    """Bearer-authenticated client. Only inbox, trash and send exist."""
 
     def __init__(self, base_url: str, api_token: str, timeout: float = 30.0,
                  transport=None):
@@ -43,8 +43,15 @@ class MailerClient:
         resp = self._client.get(f"/api/v1/inbox/{uid}")
         return self._check(resp)
 
-    def send(self, to: str, subject: str = "", body: str = "") -> dict:
-        resp = self._client.post("/api/v1/send",
-                                 json={"to": to, "subject": subject,
-                                       "body": body})
+    def trash_message(self, uid: str) -> dict:
+        resp = self._client.delete(f"/api/v1/inbox/{uid}")
+        return self._check(resp)
+
+    def send(self, to: str, subject: str = "", body: str = "",
+             in_reply_to: str = "", include_signature: bool = True) -> dict:
+        payload = {"to": to, "subject": subject, "body": body,
+                   "include_signature": include_signature}
+        if in_reply_to:
+            payload["in_reply_to"] = in_reply_to
+        resp = self._client.post("/api/v1/send", json=payload)
         return self._check(resp)
