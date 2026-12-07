@@ -2,6 +2,8 @@
 
 <!-- mcp-name: io.github.rgathub/vyuh-mcp -->
 
+[![rgathub/vyuh-mcp MCP server](https://glama.ai/mcp/servers/rgathub/vyuh-mcp/badges/score.svg)](https://glama.ai/mcp/servers/rgathub/vyuh-mcp)
+
 MCP server that gives AI agents scoped access to Vyuh mail: **read the
 inbox, move inbox mail to Trash, and send mail, nothing else**. Spam, OnHold, the allowlist, and
 every web UI route are unreachable by design — the backing API token
@@ -41,6 +43,12 @@ claude mcp add vyuh --env VYUH_MAILER_API_TOKEN=vyuh_… -- uvx vyuh-mcp
 ```
 
 Prefer pip? `pip install vyuh-mcp`, then use `vyuh-mcp` as the command.
+
+## Try it on Glama
+
+The [Glama listing](https://glama.ai/mcp/servers/rgathub/vyuh-mcp) lets you
+browse the server's tools, check its quality score, and test it online with
+the [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
 
 ## Configuration
 
