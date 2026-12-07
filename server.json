@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rgathub/vyuh-mcp",
+  "title": "Vyuh Mail",
+  "description": "Give your AI agent its own email inbox: read allowlisted mail, reply, trash.",
+  "repository": {
+    "url": "https://github.com/rgathub/vyuh-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://vyuh.us",
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "vyuh-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "VYUH_MAILER_API_TOKEN",
+          "description": "API token from the Settings page at https://vyuh.us",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "VYUH_MAILER_BASE_URL",
+          "description": "Vyuh app origin; leave unset for https://vyuh.us",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
