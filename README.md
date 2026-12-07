@@ -76,3 +76,7 @@ Claude Desktop (`claude_desktop_config.json`):
 
 `test_live.py` is opt-in: it spawns the real server over stdio against a
 live stack. Needs `VYUH_MCP_LIVE_TEST=1` plus the two config vars above.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
