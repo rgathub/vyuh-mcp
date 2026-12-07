@@ -1,5 +1,7 @@
 # vyuh-mcp
 
+<!-- mcp-name: io.github.rgathub/vyuh-mcp -->
+
 MCP server that gives AI agents scoped access to Vyuh mail: **read the
 inbox, move inbox mail to Trash, and send mail, nothing else**. Spam, OnHold, the allowlist, and
 every web UI route are unreachable by design — the backing API token
@@ -68,9 +70,12 @@ uv venv && uv pip install -e .
 
 ## Releasing
 
-Bump `version` in `pyproject.toml`, merge, then push a matching tag
-(`git tag v0.1.1 && git push origin v0.1.1`). The publish workflow tests,
-builds and uploads to PyPI with Trusted Publishing.
+Bump `version` in `pyproject.toml` and both `version` fields in
+`server.json`, merge, then push a matching tag
+(`git tag v0.1.2 && git push origin v0.1.2`). The publish workflow tests,
+builds and uploads to PyPI with Trusted Publishing, then publishes
+`server.json` to the [MCP Registry](https://registry.modelcontextprotocol.io)
+as `io.github.rgathub/vyuh-mcp` (GitHub OIDC, no stored secret).
 
 ## Tests
 
