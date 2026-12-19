@@ -1,0 +1,42 @@
+{
+  "id": "vyuh",
+  "name": "Vyuh Mail",
+  "description": "Give your agent its own email inbox: read allowlisted mail, reply, send and trash.",
+  "version": "0.1.0",
+  "categories": ["inbox-collaboration"],
+  "activation": { "onStartup": true },
+  "contracts": {
+    "tools": ["vyuh_list_inbox", "vyuh_read_message", "vyuh_trash_message", "vyuh_send_email"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiToken": { "type": ["string", "object"] },
+      "baseUrl": { "type": "string" }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [{ "path": "apiToken", "expected": "string" }]
+    }
+  },
+  "uiHints": {
+    "apiToken": {
+      "label": "Vyuh API token",
+      "help": "Sign in at https://vyuh.us, then Settings > API tokens > Mint token.",
+      "placeholder": "vyuh_...",
+      "sensitive": true
+    },
+    "baseUrl": {
+      "label": "Vyuh address",
+      "help": "Leave empty for https://vyuh.us. Set it only for a self-hosted Vyuh.",
+      "placeholder": "https://vyuh.us",
+      "advanced": true
+    }
+  },
+  "recommendedPrompts": [
+    "Check my Vyuh inbox and summarize anything unread.",
+    "Read the latest message in my Vyuh inbox and draft a reply for me to approve."
+  ]
+}

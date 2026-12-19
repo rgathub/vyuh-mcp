@@ -1,0 +1,26 @@
+{
+  "name": "@rgathub/vyuh",
+  "version": "0.1.0",
+  "description": "Give your OpenClaw agent its own email inbox with Vyuh Mail.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://vyuh.us",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rgathub/vyuh-mcp.git",
+    "directory": "openclaw-plugin"
+  },
+  "keywords": ["openclaw", "email", "inbox", "ai-agents", "vyuh"],
+  "files": ["index.js", "tools.js", "openclaw.plugin.json", "assets", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.12.15"
+  },
+  "openclaw": {
+    "extensions": ["./index.js"],
+    "compat": { "pluginApi": ">=2026.12.15" },
+    "build": { "openclawVersion": "2026.12.15" }
+  }
+}
