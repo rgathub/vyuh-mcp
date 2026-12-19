@@ -24,6 +24,14 @@ It cannot open spam, on-hold mail, your allowlist or your settings.
 
 Then start a new session and ask: "Check my Vyuh inbox."
 
+### "OpenClaw can't verify where this plugin came from"
+
+OpenClaw 2026.12.15 shows this warning (`provenance-invalid`) for community
+plugins installed from ClawHub, not just this one. The plugin still loads and
+all its tools work. To check that you have the right package, run
+`openclaw plugins inspect vyuh` and look for
+`ClawHub package: @rgathub/vyuh`.
+
 ## Tools
 
 | Tool | What it does |
