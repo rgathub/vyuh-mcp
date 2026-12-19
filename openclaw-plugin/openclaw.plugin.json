@@ -2,7 +2,7 @@
   "id": "vyuh",
   "name": "Vyuh Mail",
   "description": "Give your agent its own email inbox: read allowlisted mail, reply, send and trash.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "categories": ["inbox-collaboration"],
   "activation": { "onStartup": true },
   "contracts": {

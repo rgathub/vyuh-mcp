@@ -1,6 +1,6 @@
 {
   "name": "@rgathub/vyuh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Give your OpenClaw agent its own email inbox with Vyuh Mail.",
   "type": "module",
   "license": "MIT",
