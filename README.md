@@ -2,6 +2,7 @@
 
 <!-- mcp-name: io.github.rgathub/vyuh-mcp -->
 
+[![Open Source Helpers](https://codetriage.com/rgathub/vyuh-mcp/badges/users.svg)](https://codetriage.com/rgathub/vyuh-mcp)
 [![rgathub/vyuh-mcp MCP server](https://glama.ai/mcp/servers/rgathub/vyuh-mcp/badges/score.svg)](https://glama.ai/mcp/servers/rgathub/vyuh-mcp)
 
 [![Vyuh Mail MCP server](https://mcprush.com/badge/vyuh-mail-mcp/card.svg)](https://mcprush.com/to/vyuh-mail-mcp?ref=badge)
@@ -10,6 +11,8 @@ MCP server that gives AI agents scoped access to Vyuh mail: **read the
 inbox, move inbox mail to Trash, and send mail, nothing else**. Spam, OnHold, the allowlist, and
 every web UI route are unreachable by design — the backing API token
 only reaches `/api/v1/inbox*` (read, move to Trash) and `POST /api/v1/send`.
+
+> **Testers wanted:** with different MCP clients, systems and kinds of email. See [issue #10](https://github.com/rgathub/vyuh-mcp/issues/10) for what to test and how to report.
 
 ## Setup
 
