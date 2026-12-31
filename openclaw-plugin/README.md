@@ -37,7 +37,7 @@ all its tools work. To check that you have the right package, run
 | Tool | What it does |
 |---|---|
 | `vyuh_list_inbox` | List inbox messages, with optional search |
-| `vyuh_read_message` | Read one message and mark it read |
+| `vyuh_read_message` | Read one message and mark it read; HTML-only mail is converted to text, and long text is marked as cut |
 | `vyuh_trash_message` | Move one message to Trash (you can restore it in Vyuh) |
 | `vyuh_send_email` | Send or reply as you |
 
