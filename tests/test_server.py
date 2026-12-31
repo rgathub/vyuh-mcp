@@ -92,12 +92,18 @@ class ServerToolTest(unittest.TestCase):
                          [("a@x.y", "Re: Hi", "b", "<older@x.y>", True)])
 
     def test_reply_to_an_inbox_uid_is_refused(self):
-        for uid in ("1", " 42 "):
+        for uid in ("1", " 42 ", "<7>"):
             with self.subTest(uid=uid), self.assertRaises(ToolError) as ctx:
                 server.send_email(to="a@x.y", body="b", in_reply_to=uid)
             self.assertIn("message_id", str(ctx.exception))
             self.assertIn("not sent", str(ctx.exception))
         self.assertEqual(server._client.sent, [])
+
+    def test_unusual_message_ids_are_sent(self):
+        for mid in ("<123@x>", "123@x", "\u0667"):
+            server.send_email(to="a@x.y", in_reply_to=mid)
+        self.assertEqual([s[3] for s in server._client.sent],
+                         ["<123@x>", "123@x", "\u0667"])
 
     def test_message_without_an_id_can_be_answered_unthreaded(self):
         msg = server.read_inbox_message(uid="3")
@@ -112,6 +118,8 @@ class ServerToolTest(unittest.TestCase):
         for field in ("body_source", "body_truncated", "message_id"):
             self.assertIn(field, server.read_inbox_message.__doc__)
         self.assertIn("not the uid", server.send_email.__doc__)
+        # The web app cuts plain text at the same length.
+        self.assertNotIn("web app", server.read_inbox_message.__doc__)
 
     def test_trash_inbox_message(self):
         body = server.trash_inbox_message(uid="9")

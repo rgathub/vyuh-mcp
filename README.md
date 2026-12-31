@@ -69,7 +69,7 @@ Environment only:
 - `list_inbox(page, query)` — inbox headers only (no bodies), server-side search.
 - `read_inbox_message(uid)` — one inbox message with its body; marks it read.
   `body_source` tells a plain-text body (`plain`) from HTML-only mail
-  converted to text (`html`) and mail with no text (`none`), and
+  converted to text (`html`) and mail whose text could not be read or is missing (`none`), and
   `body_truncated` says when long text was cut. A server that predates
   these fields leaves them out.
 - `trash_inbox_message(uid)` — move an inbox message to Trash (the user

@@ -67,7 +67,7 @@ test("send defaults and reply threading", async () => {
 });
 
 test("a reply to an inbox uid is refused", async () => {
-  for (const uid of ["7", " 7 "]) {
+  for (const uid of ["7", " 7 ", "<7>"]) {
     await assert.rejects(
       run("vyuh_send_email", { to: "a@example.com", in_reply_to: uid }),
       /not sent.*message_id/,
@@ -82,6 +82,8 @@ test("the tools explain the fields agents get", () => {
     assert.ok(about("vyuh_read_message").includes(field), field);
   }
   assert.match(about("vyuh_send_email"), /not the uid/);
+  // The web app cuts plain text at the same length.
+  assert.doesNotMatch(about("vyuh_read_message"), /web app/);
 });
 
 test("API errors carry a hint and never the token", async () => {
