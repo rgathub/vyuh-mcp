@@ -68,11 +68,15 @@ Environment only:
 
 - `list_inbox(page, query)` — inbox headers only (no bodies), server-side search.
 - `read_inbox_message(uid)` — one inbox message with its body; marks it read.
+  `body_source` tells a plain-text body (`plain`) from HTML-only mail
+  converted to text (`html`) and mail with no text (`none`), and
+  `body_truncated` says when long text was cut. A server that predates
+  these fields leaves them out.
 - `trash_inbox_message(uid)` — move an inbox message to Trash (the user
   can restore it in the web app).
 - `send_email(to, subject, body, in_reply_to, include_signature)` — send
   as the mailbox owner. Pass the original's `message_id` as `in_reply_to`
-  to thread a reply. The user's signature is added unless
+  to thread a reply; an inbox `uid` there is refused. The user's signature is added unless
   `include_signature` is false. The server enforces sending and size limits.
 
 ## Development

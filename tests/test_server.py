@@ -24,10 +24,22 @@ class FakeMailer:
                               "subject": "Hi", "date": "t"}],
                 "page": page}
 
+    # Two mails with the same subject, as the API returns them.
+    MESSAGES = {
+        "1": {"sender": "a@x.y", "message_id": "<older@x.y>"},
+        "2": {"sender": "c@x.y", "message_id": "<newer@x.y>"},
+        "3": {"sender": "d@x.y", "message_id": ""},
+        "4": {"sender": "e@x.y", "message_id": "<html@x.y>",
+              "body_text": "", "body_source": "html"},
+        "5": {"sender": "f@x.y", "message_id": "<blank@x.y>",
+              "body_text": "", "body_source": "none"},
+    }
+
     def get_message(self, uid):
         self._maybe_fail()
-        return {"uid": uid, "sender": "a@x.y", "recipient": "me@x.y",
-                "subject": "Hi", "date": "t", "body_text": "hello"}
+        return {"uid": uid, "recipient": "me@x.y", "subject": "Hi",
+                "date": "t", "body_text": "hello", "body_source": "plain",
+                "body_truncated": False, **self.MESSAGES[uid]}
 
     def trash_message(self, uid):
         self._maybe_fail()
@@ -69,6 +81,37 @@ class ServerToolTest(unittest.TestCase):
                           in_reply_to="<m1@x.y>", include_signature=False)
         self.assertEqual(server._client.sent,
                          [("b@x.y", "Re: s", "b", "<m1@x.y>", False)])
+
+    def test_reply_threads_on_the_message_that_was_read(self):
+        older = server.read_inbox_message(uid="1")
+        newer = server.read_inbox_message(uid="2")
+        self.assertEqual(older["subject"], newer["subject"])
+        server.send_email(to=older["sender"], subject="Re: Hi", body="b",
+                          in_reply_to=older["message_id"])
+        self.assertEqual(server._client.sent,
+                         [("a@x.y", "Re: Hi", "b", "<older@x.y>", True)])
+
+    def test_reply_to_an_inbox_uid_is_refused(self):
+        for uid in ("1", " 42 "):
+            with self.subTest(uid=uid), self.assertRaises(ToolError) as ctx:
+                server.send_email(to="a@x.y", body="b", in_reply_to=uid)
+            self.assertIn("message_id", str(ctx.exception))
+            self.assertIn("not sent", str(ctx.exception))
+        self.assertEqual(server._client.sent, [])
+
+    def test_message_without_an_id_can_be_answered_unthreaded(self):
+        msg = server.read_inbox_message(uid="3")
+        server.send_email(to=msg["sender"], in_reply_to=msg["message_id"])
+        self.assertEqual(server._client.sent[0][3], "")
+
+    def test_html_only_and_blank_mail_look_different(self):
+        self.assertEqual(server.read_inbox_message(uid="4")["body_source"], "html")
+        self.assertEqual(server.read_inbox_message(uid="5")["body_source"], "none")
+
+    def test_tools_explain_the_fields_agents_get(self):
+        for field in ("body_source", "body_truncated", "message_id"):
+            self.assertIn(field, server.read_inbox_message.__doc__)
+        self.assertIn("not the uid", server.send_email.__doc__)
 
     def test_trash_inbox_message(self):
         body = server.trash_inbox_message(uid="9")

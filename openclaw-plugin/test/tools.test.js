@@ -66,6 +66,24 @@ test("send defaults and reply threading", async () => {
   assert.equal(JSON.parse(seen[1].body).include_signature, false);
 });
 
+test("a reply to an inbox uid is refused", async () => {
+  for (const uid of ["7", " 7 "]) {
+    await assert.rejects(
+      run("vyuh_send_email", { to: "a@example.com", in_reply_to: uid }),
+      /not sent.*message_id/,
+    );
+  }
+  assert.equal(seen.length, 0);
+});
+
+test("the tools explain the fields agents get", () => {
+  const about = (name) => createVyuhTools(() => config).find((t) => t.name === name).description;
+  for (const field of ["body_source", "body_truncated", "message_id"]) {
+    assert.ok(about("vyuh_read_message").includes(field), field);
+  }
+  assert.match(about("vyuh_send_email"), /not the uid/);
+});
+
 test("API errors carry a hint and never the token", async () => {
   reply = { status: 401, body: '{"detail":"invalid API token"}' };
   await assert.rejects(run("vyuh_list_inbox", {}), (err) => {
