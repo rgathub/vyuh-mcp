@@ -82,6 +82,9 @@ test("the tools explain the fields agents get", () => {
     assert.ok(about("vyuh_read_message").includes(field), field);
   }
   assert.match(about("vyuh_send_email"), /not the uid/);
+  // Text can also be missing because some HTML could not be read.
+  assert.match(about("vyuh_read_message"), /some text is missing/);
+  assert.doesNotMatch(about("vyuh_read_message"), /only the start/);
   // The web app cuts plain text at the same length.
   assert.doesNotMatch(about("vyuh_read_message"), /web app/);
 });

@@ -10,6 +10,7 @@ from vyuh_mcp.mailer import MailerError
 class FakeMailer:
     def __init__(self, fail=None):
         self.fail = fail
+        self.order = ("1", "2")
         self.sent = []
         self.trashed = []
 
@@ -20,8 +21,9 @@ class FakeMailer:
     def list_inbox(self, page=1, query=""):
         self._maybe_fail()
         assert page >= 1
-        return {"messages": [{"uid": "1", "sender": "a@x.y",
-                              "subject": "Hi", "date": "t"}],
+        return {"messages": [{"uid": uid, "sender": self.MESSAGES[uid]["sender"],
+                              "subject": "Hi", "date": "t"}
+                             for uid in self.order],
                 "page": page}
 
     # Two mails with the same subject, as the API returns them.
@@ -82,14 +84,22 @@ class ServerToolTest(unittest.TestCase):
         self.assertEqual(server._client.sent,
                          [("b@x.y", "Re: s", "b", "<m1@x.y>", False)])
 
-    def test_reply_threads_on_the_message_that_was_read(self):
-        older = server.read_inbox_message(uid="1")
-        newer = server.read_inbox_message(uid="2")
-        self.assertEqual(older["subject"], newer["subject"])
-        server.send_email(to=older["sender"], subject="Re: Hi", body="b",
-                          in_reply_to=older["message_id"])
-        self.assertEqual(server._client.sent,
-                         [("a@x.y", "Re: Hi", "b", "<older@x.y>", True)])
+    def test_reply_goes_to_the_selected_message_in_either_list_order(self):
+        for order in (("1", "2"), ("2", "1")):
+            for sender, message_id in (("a@x.y", "<older@x.y>"),
+                                       ("c@x.y", "<newer@x.y>")):
+                with self.subTest(order=order, sender=sender):
+                    server._client = FakeMailer()
+                    server._client.order = order
+                    listed = server.list_inbox()["messages"]
+                    self.assertEqual([m["uid"] for m in listed], list(order))
+                    self.assertEqual({m["subject"] for m in listed}, {"Hi"})
+                    uid = next(m["uid"] for m in listed if m["sender"] == sender)
+                    msg = server.read_inbox_message(uid=uid)
+                    server.send_email(to=msg["sender"], subject="Re: Hi", body="b",
+                                      in_reply_to=msg["message_id"])
+                    self.assertEqual(server._client.sent,
+                                     [(sender, "Re: Hi", "b", message_id, True)])
 
     def test_reply_to_an_inbox_uid_is_refused(self):
         for uid in ("1", " 42 ", "<7>"):
