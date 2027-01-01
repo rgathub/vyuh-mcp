@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://vyuh.us",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "vyuh-mcp",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "transport": {
         "type": "stdio"
       },
