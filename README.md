@@ -68,9 +68,9 @@ Environment only:
 
 - `list_inbox(page, query)` — inbox headers only (no bodies), server-side search.
 - `read_inbox_message(uid)` — one inbox message with its body; marks it read.
-  `body_source` tells a plain-text body (`plain`) from HTML-only mail
-  converted to text (`html`) and mail whose text could not be read or is missing (`none`), and
-  `body_truncated` says when long text was cut. A server that predates
+  `body_source` tells a plain-text body (`plain`) from one converted because
+  some or all of its text is only in HTML (`html`) and mail whose text could not be read or is missing (`none`), and
+  `body_truncated` says when some text is missing: long text was cut, or part could not be read. A server that predates
   these fields leaves them out.
 - `trash_inbox_message(uid)` — move an inbox message to Trash (the user
   can restore it in the web app).
@@ -89,7 +89,7 @@ uv venv && uv pip install -e .
 
 Bump `version` in `pyproject.toml` and both `version` fields in
 `server.json`, merge, then push a matching tag
-(`git tag v0.1.2 && git push origin v0.1.2`). The publish workflow tests,
+(`git tag v0.1.3 && git push origin v0.1.3`). The publish workflow tests,
 builds and uploads to PyPI with Trusted Publishing, then publishes
 `server.json` to the [MCP Registry](https://registry.modelcontextprotocol.io)
 as `io.github.rgathub/vyuh-mcp` (GitHub OIDC, no stored secret).
